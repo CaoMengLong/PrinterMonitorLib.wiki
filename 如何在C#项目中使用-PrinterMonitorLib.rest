@@ -1,0 +1,47 @@
+Welcome to the PrinterMonitorLib wiki!
+
+# 如何在C#项目中使用 PrinterMonitorLib 
+
+ 
+
+using System.Runtime.InteropServices;
+
+namespace ConsoleApplication
+{
+    class Program
+    {
+         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+         public struct JOBINFO
+         {
+            public int JobId; //任务编号
+
+            public int Status; //任务状态
+
+            public int TotalPages; //任务打印页数
+
+            public string pDocument; //任务打印文档名称
+        }       
+
+         [DllImport("PrinterMonitorLib.dll", EntryPoint = "GetJobs", ExactSpelling = false, CallingConvention = CallingConvention.Cdecl)]
+
+         public static extern int GetJobs(string printname);
+
+         [DllImport("PrinterMonitorLib.dll", EntryPoint = "GetJobInfo", CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
+
+         public static extern void GetJobInfo(ref JOBINFO[] jobinfoarray,int length);
+
+
+         static void Main(string[] args){
+
+              int result = GetJobs("PrinterName"); //传入打印机名称，获取打印机任务数量
+
+              JOBINFO[] myJOBINFOArray = new JOBINFO[result]; //创建打印任务数组初始化
+
+              GetJobInfo(ref myJOBINFOArray,result); //引用传入myJOBINFOArray 获得详细任务信息
+
+             //对myJOBINFOArray遍历输出
+              
+         }
+
+     }
+}
